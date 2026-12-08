@@ -131,12 +131,12 @@ export function ParallelProcessingLabPage() {
           accent="var(--accent-emerald)"
         />
         <MetricCard
-          label="Throughput (Bookings/s)"
+          label="Simulated Throughput (Bookings/s)"
           value={activePoint ? activePoint.throughput_bookings_per_sec.toLocaleString() : '—'}
           subtitle={
             activePoint
-              ? `${activePoint.total_cycles.toLocaleString()} total cycles`
-              : 'Server booking rate'
+              ? `${activePoint.total_cycles.toLocaleString()} cycles • Achieved CPU throughput`
+              : 'Achieved CPU rate (distinct from offered arrival rate)'
           }
           accent="var(--accent-indigo)"
         />

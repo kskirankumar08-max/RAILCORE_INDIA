@@ -1,5 +1,6 @@
 from pathlib import Path
 from fastapi.testclient import TestClient
+import pytest
 
 from app.core.config import settings
 from app.db.database import init_db
@@ -182,3 +183,19 @@ def test_api_32bit_address_bounds_and_storage_pipeline(tmp_path: Path) -> None:
     assert vm["storage_io_mode"] == "dma_cycle_stealing"
     assert vm["page_fault_storage_transfers"] == vm["page_faults"]
     assert body["combined_total_cycles"] == vm["total_vm_stall_cycles"] + body["cache"]["total_stall_cycles"]
+
+    # Workload arrival_rate_rps API validation and response exposure
+    wl_ok = client.post(
+        "/api/v1/workloads/generate",
+        json={"seed": 42, "booking_count": 5, "arrival_rate_rps": 250.0, "persist": False},
+    )
+    assert wl_ok.status_code == 200
+    wl_body = wl_ok.json()
+    assert wl_body["summary"]["offered_arrival_rate_rps"] == 250.0
+    assert wl_body["bookings_preview"][1]["arrival_time_seconds"] == pytest.approx(1 / 250.0, rel=1e-6)
+
+    wl_bad = client.post(
+        "/api/v1/workloads/generate",
+        json={"seed": 42, "booking_count": 5, "arrival_rate_rps": -5.0, "persist": False},
+    )
+    assert wl_bad.status_code == 422
