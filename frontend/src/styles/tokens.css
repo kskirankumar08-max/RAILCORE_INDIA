@@ -1,0 +1,58 @@
+:root {
+  /* Light SaaS Design System Palette (Master Spec Reconciled) */
+  --bg-canvas: #F5F7FC;
+  --bg-surface: #FFFFFF;
+  --bg-surface-alt: #F1F5FB;
+  --bg-hover: #EBF1FA;
+
+  /* Cinematic Dark Navy Hero & India Map Canvas */
+  --navy-primary: #15243A;
+  --navy-secondary: #303C80;
+  --navy-surface: #1B2C47;
+
+  /* Borders & Hairlines */
+  --border-subtle: #E2E8F0;
+  --border-strong: #CBD5E1;
+
+  /* Typography Hierarchy (AA/AAA Contrast on #FFFFFF & #F5F7FC) */
+  --text-primary: #15243A;
+  --text-secondary: #475569;
+  --text-muted: #64748B;
+
+  /* Semantic & Accent Palette */
+  --accent-blue: #3978F6;
+  --accent-teal: #12B8A6;
+  --accent-green: #25B887;
+  --accent-amber: #F5A623;
+  --accent-coral: #FF765E;
+  --accent-purple: #8B6CEF;
+
+  /* Mapped Aliases for Existing COA Lab Modules */
+  --accent-cyan: #3978F6;
+  --accent-indigo: #303C80;
+  --accent-emerald: #25B887;
+  --accent-rose: #FF765E;
+  --accent-violet: #8B6CEF;
+
+  /* Accessible Ink Variants for Small Text on White */
+  --ink-blue: #1D4ED8;
+  --ink-teal: #0F766E;
+  --ink-green: #11694D;
+  --ink-amber: #9A5400;
+  --ink-coral: #B42318;
+  --ink-purple: #5B21B6;
+
+  /* Shadows & Elevation */
+  --shadow-xs: 0 1px 2px rgba(21, 36, 58, 0.05);
+  --shadow-sm: 0 1px 3px rgba(21, 36, 58, 0.07), 0 6px 18px rgba(21, 36, 58, 0.04);
+  --shadow-md: 0 4px 12px rgba(21, 36, 58, 0.08), 0 14px 32px rgba(21, 36, 58, 0.05);
+
+  --font-sans: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --sidebar-width: 276px;
+  --header-height: 66px;
+}
