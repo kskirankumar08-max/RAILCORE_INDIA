@@ -1,13 +1,19 @@
 from contextlib import asynccontextmanager
+from pathlib import Path
 from typing import AsyncIterator
 
-from fastapi import FastAPI, Request, WebSocket, WebSocketDisconnect
+from fastapi import FastAPI, HTTPException, Request, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 
 from app.api.v1.router import api_router
 from app.core.config import settings
 from app.db.database import init_db
+
+
+REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
+FRONTEND_DIST = REPOSITORY_ROOT / "frontend" / "dist"
 
 
 @asynccontextmanager
@@ -33,6 +39,7 @@ def create_app() -> FastAPI:
         allow_methods=["*"],
         allow_headers=["*"],
     )
+
     @application.exception_handler(ValueError)
     async def value_error_handler(_: Request, exc: ValueError) -> JSONResponse:
         return JSONResponse(status_code=422, content={"detail": str(exc)})
@@ -59,6 +66,37 @@ def create_app() -> FastAPI:
                     )
         except WebSocketDisconnect:
             return
+
+    # In a production container, Vite's compiled output is copied to frontend/dist.
+    # Local development continues to use the Vite dev server and its /api and /ws proxies.
+    index_file = FRONTEND_DIST / "index.html"
+    assets_dir = FRONTEND_DIST / "assets"
+    if index_file.is_file():
+        if assets_dir.is_dir():
+            application.mount(
+                "/assets",
+                StaticFiles(directory=assets_dir),
+                name="frontend-assets",
+            )
+
+        @application.get("/", include_in_schema=False)
+        async def serve_frontend_root() -> FileResponse:
+            return FileResponse(index_file)
+
+        @application.get("/{full_path:path}", include_in_schema=False)
+        async def serve_frontend_route(full_path: str) -> FileResponse:
+            # Never turn an unknown API URL into HTML; preserve proper API 404s.
+            if full_path == "api" or full_path.startswith("api/"):
+                raise HTTPException(status_code=404, detail="Not Found")
+
+            # Serve files placed at the Vite dist root (for example favicon files).
+            requested_file = (FRONTEND_DIST / full_path).resolve()
+            dist_root = FRONTEND_DIST.resolve()
+            if requested_file.is_relative_to(dist_root) and requested_file.is_file():
+                return FileResponse(requested_file)
+
+            # React Router handles client-side paths such as /cache and /analytics.
+            return FileResponse(index_file)
 
     return application
 
